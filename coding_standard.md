@@ -1244,6 +1244,54 @@ In general, use long names and avoid unclear abbreviations and other cryptic not
 
 Prefixes such as `sl_` and `sli_` are exceptions to this rule and therefore can and need to be used where appropriate.
 
+#### 4.6.1.3 Prefer protocol-native role names (Required) ####
+
+Do not use the terms `master` and `slave` in new source code, public APIs, identifiers, configuration names, comments, or documentation.
+
+When naming roles in a bus, link, or protocol, use the terms that are standard or widely adopted for that technology. Do not invent a Silicon Labs-specific pair when the protocol already defines one.
+
+The following table lists the preferred role names for technologies commonly used in our code. For a protocol not listed, follow the same rule: use the official or de facto standard terms for that protocol.
+
+Protocol | Preferred terms
+--------- | ------------
+SPI | Controller / Peripheral
+I²C / I3C / I²S | Controller / Target
+AXI / AHB | Manager / Subordinate
+APB | Requester / Completer
+Modbus | Client / Server
+EtherCAT | MainDevice / SubDevice
+Bluetooth | Central / Peripheral
+CAN (raw) | Nodes (producer / consumer)
+CANopen NMT | Manager / Server
+USB | Host / Device
+PCIe | Root Complex / Endpoint
+Wi‑Fi | AP / STA
+CPC | Primary / Secondary
+
+>**Comment:** Classical CAN is multi-master among peers. Prefer producer / consumer (or similar peer framing) when roles matter; do not introduce controller / peripheral for the MAC layer unless a higher-layer protocol defines those roles.
+>
+>For existing APIs that still use `master` / `slave`, follow section 1.5.2 when migrating (compatibility layer unless an approved exception applies).
+
+__Example__
+
+    // Don't do:
+    typedef enum {
+      SL_SPI_MODE_MASTER,
+      SL_SPI_MODE_SLAVE
+    } sl_spi_mode_t;
+
+    // Instead do:
+    typedef enum {
+      SL_SPI_MODE_CONTROLLER,
+      SL_SPI_MODE_PERIPHERAL
+    } sl_spi_mode_t;
+
+    // Don't do:
+    sl_status_t sl_i2c_master_transfer(...);
+
+    // Instead do:
+    sl_status_t sl_i2c_controller_transfer(...);
+
 ### 4.6.2 Namespaces (Required) ###
 
 All constructs will have a prefix, with the exception of function parameters, variables local to a function and structure fields.
